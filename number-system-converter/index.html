@@ -139,8 +139,21 @@
     font-family:'DejaVu Sans Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     font-size:12.5px;line-height:1.75;color:#e4ebfa;
     background:rgba(7,12,26,.7);border:1px solid rgba(255,255,255,.06);
-    border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;
+    border-radius:10px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;
   }
+  table.divsteps{
+    width:100%;border-collapse:collapse;margin:2px 0 8px;
+    font-family:'DejaVu Sans Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;background:rgba(7,12,26,.7);
+    border:1px solid rgba(255,255,255,.06);border-radius:10px;
+  }
+  table.divsteps td{padding:5px 5px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+  table.divsteps td.num{text-align:right;color:#e4ebfa}
+  table.divsteps td.op{text-align:left;color:#7f8fb0}
+  table.divsteps td.rem{text-align:right;color:var(--green);font-weight:700}
+  table.divsteps tr:last-child td{border-bottom:0}
+  .res-line{margin:0 !important;font-size:12.5px !important;color:#b9c6de}
+  .res-line .res{color:var(--green);font-weight:800;font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
   .mono .gold{color:var(--gold2)}
   .mono .dim{color:#7f8fb0}
   .mono .res{color:var(--green)}
@@ -366,13 +379,14 @@
     }
 
     var remainders = [];
+    var rows = "";
     var current = value;
     while (current > 0) {
       var quotient = Math.floor(current / base);
       var remainder = current % base;
-      lines += "    " + padLeft(String(current), 10) + " / " + padLeft(String(base), 2) +
-        " = " + padLeft(String(quotient), 10) + "  remainder " +
-        padLeft(String(remainder), 2) + "   -> digit " + DIGITS[remainder] + "\n";
+      rows += "<tr><td class='num'>" + current + "</td><td class='op'>&divide; " + base +
+        "</td><td class='num'>= " + quotient + "</td><td class='rem'>r " + remainder +
+        " &rarr; " + DIGITS[remainder] + "</td></tr>";
       remainders.push(remainder);
       current = quotient;
     }
@@ -380,8 +394,8 @@
     for (var i = remainders.length - 1; i >= 0; i--) {
       result += DIGITS[remainders[i]];
     }
-    lines += '\n    Read the remainders from bottom to top: <span class="res">' + result + "</span>";
-    return html + '<div class="mono">' + lines + "</div>";
+    return html + '<table class="divsteps"><tbody>' + rows + "</tbody></table>" +
+      '<p class="res-line">Read the remainders from bottom to top: <span class="res">' + result + "</span></p>";
   }
 
   function padLeft(text, width) {
@@ -527,6 +541,7 @@
   var allBasesEl = document.getElementById("allBases");
   var stepsEl = document.getElementById("steps");
   var stepsPanel = document.getElementById("stepsPanel");
+  var resultPanel = document.getElementById("resultPanel");
   var toggleEl = document.getElementById("toggle");
   var hintEl = document.getElementById("hint");
 
@@ -547,6 +562,7 @@
     allBasesEl.innerHTML = "";
     stepsEl.innerHTML = "";
     stepsPanel.classList.add("hidden");
+    resultPanel.classList.add("hidden");
   }
 
   function run() {
@@ -563,6 +579,7 @@
     }
 
     errEl.classList.remove("show");
+    resultPanel.classList.remove("hidden");
 
     var conv = showConversions(parsed.magnitude, parsed.isNegative, src, detailed);
 
