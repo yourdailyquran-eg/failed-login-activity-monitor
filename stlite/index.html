@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Failed-Login Activity Rate Monitor (Streamlit build)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/mountable/build/stlite.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #070a14; }
+      #root { height: 100vh; }
+      #boot {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: #070a14; color: #9fb0cf; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 14px; z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="boot">Starting the Streamlit build (first load takes 2–3 minutes)…</div>
+    <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable/build/stlite.js"></script>
+    <script>
+      stlite.mount(
+        {
+          requirements: ["numpy", "pandas", "matplotlib"],
+          entrypoint: "app.py",
+          files: { "app.py": { url: "../app.py" } },
+        },
+        document.getElementById("root")
+      );
+      setTimeout(function () {
+        var b = document.getElementById("boot");
+        if (b) b.style.display = "none";
+      }, 5000);
+    </script>
+  </body>
+</html>
