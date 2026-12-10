@@ -147,7 +147,6 @@
       <span class="chip">Prepared by <b>Mohamed Sedik</b></span>
       <span class="chip">Specialization <b>Cybersecurity - Level 3</b></span>
       <span class="chip">Model <b>y = 0.5x² + 2x + 5</b></span>
-      <span class="chip">Data <b>simulated</b></span>
     </div>
   </div>
 
@@ -228,32 +227,6 @@
       <span id="dCompare"></span>
     </div>
   </div>
-
-  <div class="disclaimer">
-    ⚠️ <b>Teaching model only.</b> These numbers are simulated classroom data from a fixed quadratic curve.
-    This application is <b>not</b> a production intrusion-detection system: it does not read logs, network traffic
-    or real accounts, it does not detect attacks, and its alert must never be used for a real security decision.
-  </div>
-
-  <details>
-    <summary>📊 Simulated sample data (x = 0 … 7 minutes)</summary>
-    <div class="tbl-scroll">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th>x (min)</th>
-            <th>y = 0.5x² + 2x + 5</th>
-            <th>y′ = x + 2 (units/min)</th>
-            <th>Δy from previous minute</th>
-            <th>classroom alert</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-        <caption>The finite difference Δy between consecutive minutes equals the growth rate at the midpoint
-        (mean value idea): Δy = 0.5(2x + 1) + 2. All values are simulated educational data.</caption>
-      </table>
-    </div>
-  </details>
 
 </div>
 
@@ -450,19 +423,6 @@
     ctx.textAlign = "left";
     ctx.fillText("Model curve, selected input and tangent line", padL, 16);
   }
-
-  // table
-  (function buildTable() {
-    var tb = document.querySelector("#tbl tbody");
-    var rows = "";
-    for (var k = 0; k <= 7; k++) {
-      var a = alertFor(dy(k));
-      var d = k === 0 ? "—" : (y(k) - y(k - 1)).toFixed(1);
-      rows += "<tr><td>" + k + "</td><td>" + f(y(k)) + "</td><td>" + f(dy(k)) + "</td><td>" + d +
-        "</td><td class='lvl-" + a.level + "'>" + a.level + "</td></tr>";
-    }
-    tb.innerHTML = rows;
-  })();
 
   xEl.addEventListener("input", render);
   t2El.addEventListener("input", render);
