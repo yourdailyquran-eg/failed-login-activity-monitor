@@ -3,365 +3,163 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Failed-Login Activity Rate Monitor</title>
-<meta name="description" content="Calculus Level One project: failed-login activity rate monitor." />
+<title>Failed-Login Activity Monitor</title>
+<meta name="description" content="Calculus Level One project: failed-login activity monitor." />
 <style>
   :root{
-    --accent:#38bdf8; --violet:#a78bfa; --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
-    --text:#e7ecf7; --muted:#8fa2c4;
+    --bg:#f5f6fa; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e4e8f0;
+    --accent:#2563eb; --accent-soft:#eff4ff;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(1100px 620px at 10% -12%, #16224a 0%, #0a1020 42%, #070a14 100%);
-    color:var(--text);
-    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
-    min-height:100vh;
-    -webkit-text-size-adjust:100%;
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 16px; -webkit-text-size-adjust:100%;
   }
-  .wrap{max-width:1240px;margin:0 auto;padding:18px 14px 40px}
+  .card{
+    width:100%; max-width:520px; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:26px 24px 24px; box-shadow:0 10px 30px rgba(15,23,42,.06);
+  }
+  .eyebrow{
+    font-size:10.5px; letter-spacing:.14em; font-weight:700; color:var(--muted);
+    text-transform:uppercase; margin:0 0 8px;
+  }
+  h1{font-size:21px; line-height:1.25; margin:0 0 18px; font-weight:700; letter-spacing:-.01em}
 
-  .hero{
-    position:relative;overflow:hidden;
-    border:1px solid rgba(56,189,248,.22);
-    background:linear-gradient(135deg, rgba(23,34,72,.92) 0%, rgba(11,16,34,.92) 60%, rgba(28,20,58,.9) 100%);
-    border-radius:20px;padding:24px 20px 20px;
-    box-shadow:0 18px 50px rgba(4,8,20,.55), inset 0 1px 0 rgba(255,255,255,.05);
-    margin-bottom:16px;
+  .fn{
+    display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline;
+    background:var(--accent-soft); border-radius:10px; padding:10px 14px; margin-bottom:20px;
+    font-family:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace; font-size:14.5px; color:#1e293b;
   }
-  .hero:before{
-    content:"";position:absolute;right:-90px;top:-110px;width:300px;height:300px;
-    background:radial-gradient(circle, rgba(56,189,248,.28), transparent 65%);filter:blur(6px);
-  }
-  .hero-badge{
-    display:inline-block;font-size:10.5px;letter-spacing:.16em;font-weight:700;color:#7dd3fc;
-    border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.10);
-    padding:5px 12px;border-radius:999px;margin-bottom:14px;line-height:1.5;
-  }
-  .hero h1{
-    font-size:34px;line-height:1.1;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;
-    background:linear-gradient(92deg,#fff 10%,#a5d8ff 55%,#c4b5fd 95%);
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff;
-  }
-  .hero-sub{color:#9fb0cf;font-size:14.5px;margin:0 0 14px;line-height:1.6;max-width:780px}
-  .hero-meta{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{font-size:12px;color:#c7d5ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);padding:6px 12px;border-radius:999px}
-  .chip b{color:#fff;font-weight:700}
+  .fn b{font-weight:600; color:var(--accent)}
 
-  .grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:6px}
-  @media(min-width:820px){ .grid2{grid-template-columns:1.05fr 1.35fr} .hero h1{font-size:40px} .hero{padding:26px 30px 22px} }
-
-  .panel{
-    border:1px solid rgba(255,255,255,.09);background:rgba(17,23,49,.72);border-radius:16px;
-    padding:16px 16px 18px;box-shadow:0 10px 28px rgba(4,8,20,.35);
-  }
-  .panel-title{font-size:10.5px;letter-spacing:.16em;font-weight:700;color:#7dd3fc;margin-bottom:14px}
-  .formula{
-    font-family:'DejaVu Sans Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;color:#fff;
-    background:rgba(56,189,248,.07);border-left:3px solid var(--accent);
-    padding:10px 14px;border-radius:8px;margin-bottom:10px;
-  }
-  .formula.alt{border-left-color:var(--violet);background:rgba(167,139,250,.08)}
-  .note{color:#93a4c4;font-size:13px;line-height:1.65}
-  .note b{color:#dbe6f8}
-
-  .field{margin:2px 0 18px}
-  .field-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:#c7d5ee;margin-bottom:8px}
-  .field-val{font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+  .field{margin-bottom:18px}
+  .field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:8px}
+  .row{display:flex; align-items:center; gap:12px}
   input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;display:block;
-  }
-  input[type=range]::-webkit-slider-runnable-track{
-    height:5px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--p,50%),#2b3556 var(--p,50%),#2b3556 100%);
+    -webkit-appearance:none; appearance:none; flex:1; height:4px; border-radius:99px;
+    background:#dfe5f0; outline:none; margin:0;
   }
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
-    background:var(--accent);border:3px solid #0b1020;margin-top:-7.5px;box-shadow:0 2px 10px rgba(56,189,248,.5);
+    -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+    background:var(--accent); border:3px solid #fff; box-shadow:0 1px 4px rgba(15,23,42,.25); cursor:pointer;
   }
-  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:#2b3556}
-  input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--accent)}
-  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #0b1020}
-  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-
-  button.calc{
-    width:100%;background:linear-gradient(95deg,#38bdf8,#818cf8);color:#06101f;border:0;border-radius:12px;
-    padding:13px 18px;font-weight:800;font-size:15px;letter-spacing:.02em;cursor:pointer;
-    box-shadow:0 12px 28px rgba(56,189,248,.28);font-family:inherit;
+  input[type=range]::-moz-range-thumb{
+    width:16px; height:16px; border-radius:50%; background:var(--accent);
+    border:3px solid #fff; box-shadow:0 1px 4px rgba(15,23,42,.25); cursor:pointer;
   }
-  button.calc:active{transform:translateY(1px)}
-
-  .sec{font-size:12px;letter-spacing:.16em;font-weight:700;color:#7dd3fc;margin:24px 0 10px}
-
-  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  @media(min-width:820px){ .cards{grid-template-columns:repeat(4,1fr)} }
-  .card{
-    border-radius:16px;padding:14px 14px 13px;background:linear-gradient(160deg, rgba(23,31,63,.95), rgba(13,18,38,.95));
-    border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 26px rgba(4,8,20,.35);
+  input[type=number]{
+    width:74px; padding:8px 10px; font-size:15px; font-family:inherit; color:var(--text);
+    border:1px solid var(--line); border-radius:9px; background:#fff; text-align:center;
   }
-  .card-label{font-size:9.5px;letter-spacing:.13em;color:#8fa2c4;font-weight:700;margin-bottom:8px;line-height:1.4}
-  .card-value{font-size:27px;font-weight:800;line-height:1.05;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .card-value small{font-size:12px;font-weight:600;color:#8fa2c4;letter-spacing:0}
-  .card-sub{font-size:11px;color:#8fa2c4;margin-top:7px;line-height:1.45}
-  .card.acc{border-top:3px solid var(--accent)}
-  .card.vio{border-top:3px solid var(--violet)}
-  .card.grn{border-top:3px solid var(--green)}
-  .card.amb{border-top:3px solid var(--amber)}
-  .card.red{border-top:3px solid var(--red)}
+  input[type=number]:focus{outline:2px solid var(--accent-soft); border-color:var(--accent)}
 
-  .chartbox{
-    border:1px solid rgba(255,255,255,.09);background:#0d1226;border-radius:16px;padding:8px;
-    box-shadow:0 10px 26px rgba(4,8,20,.35);
+  .out{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px}
+  .box{border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+  .box .k{font-size:11px; color:var(--muted); margin-bottom:6px; letter-spacing:.02em}
+  .box .v{font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+  .box .v small{font-size:11.5px; font-weight:500; color:var(--muted); margin-left:4px}
+  .box .sub{font-size:11px; color:var(--muted); margin-top:6px; font-family:ui-monospace,Menlo,monospace}
+
+  canvas{display:block; width:100%; height:220px; border-radius:12px; background:#fbfcfe; border:1px solid var(--line)}
+
+  .note{
+    margin:14px 0 0; font-size:13.5px; line-height:1.55; color:#1e293b;
+    border-left:3px solid var(--accent); padding:2px 0 2px 12px;
   }
-  canvas{display:block;width:100%;height:auto;border-radius:10px}
-
-  .decision{border-radius:16px;padding:16px 16px;margin-top:14px;border:1px solid rgba(255,255,255,.10);background:rgba(17,23,49,.75)}
-  .decision-head{font-size:10.5px;letter-spacing:.16em;font-weight:700;color:#8fa2c4;margin-bottom:9px}
-  .decision-body{font-size:14.5px;line-height:1.7;color:#eef3fb}
-  .pill{display:inline-block;font-weight:800;font-size:11.5px;letter-spacing:.12em;padding:4px 12px;border-radius:999px;margin-right:8px;vertical-align:1px}
-
-  .disclaimer{margin-top:14px;font-size:12.5px;line-height:1.65;color:#f6c98a;background:rgba(245,158,11,.08);border:1px dashed rgba(245,158,11,.45);border-radius:12px;padding:12px 14px}
-
-  details{margin-top:22px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(17,23,49,.6);padding:12px 14px}
-  summary{cursor:pointer;font-size:13.5px;color:#dbe6f8;font-weight:600}
-  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums}
-  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
-  th{color:#8fa2c4;font-weight:600;font-size:11px;letter-spacing:.04em}
-  td:first-child,th:first-child{text-align:left}
-  .tbl-scroll{overflow-x:auto}
-  caption{caption-side:bottom;text-align:left;color:#8fa2c4;font-size:11.5px;line-height:1.6;padding-top:10px}
-  .lvl-GREEN{color:var(--green);font-weight:700}
-  .lvl-AMBER{color:var(--amber);font-weight:700}
-  .lvl-RED{color:var(--red);font-weight:700}
+  @media(max-width:380px){
+    .card{padding:22px 18px}
+    .box .v{font-size:23px}
+    h1{font-size:19px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="card">
+  <p class="eyebrow">Calculus · Level One · Cybersecurity</p>
+  <h1>Failed-Login Activity Monitor</h1>
 
-  <div class="hero">
-    <div class="hero-badge">CALCULUS · LEVEL ONE · CYBERSECURITY · PROJECT 1</div>
-    <h1>Failed-Login Activity Rate Monitor</h1>
-    <p class="hero-sub">A dashboard that reads a simulated failed-login activity index over the first
-    seven minutes of monitoring, uses the first derivative to measure how fast that activity grows,
-    and raises a green / amber / red classroom alert when growth looks rapid.</p>
-    <div class="hero-meta">
-      <span class="chip">Prepared by <b>Mohamed Sedik</b></span>
-      <span class="chip">Specialization <b>Cybersecurity - Level 3</b></span>
-      <span class="chip">Model <b>y = 0.5x² + 2x + 5</b></span>
-      <span class="chip">Data <b>simulated</b></span>
+  <div class="fn">
+    <span>y = <b>0.5x² + 2x + 5</b></span>
+    <span>y′ = <b>x + 2</b></span>
+  </div>
+
+  <div class="field">
+    <label for="x">x — minutes after monitoring starts</label>
+    <div class="row">
+      <input type="range" id="xr" min="0" max="7" step="0.1" value="3" />
+      <input type="number" id="xn" min="0" max="7" step="0.1" value="3" />
     </div>
   </div>
 
-  <div class="grid2">
-    <div class="panel">
-      <div class="panel-title">INPUT PANEL</div>
-
-      <div class="field">
-        <div class="field-head">
-          <label for="x">Time after monitoring starts, x (minutes)</label>
-          <span class="field-val" id="xVal">3.0</span>
-        </div>
-        <input type="range" id="x" min="0" max="7" step="0.1" value="3" />
-        <div class="scale"><span>0.00</span><span>7.00</span></div>
-      </div>
-
-      <div class="field">
-        <div class="field-head">
-          <label for="t2">Compare the rate with a second time, t₂ (minutes)</label>
-          <span class="field-val" id="t2Val">6.0</span>
-        </div>
-        <input type="range" id="t2" min="0" max="7" step="0.1" value="6" />
-        <div class="scale"><span>0.00</span><span>7.00</span></div>
-      </div>
-
-      <button class="calc" id="go">⚡ Calculate activity &amp; rate</button>
-      <div class="note" style="margin-top:12px">Move a slider or press <b>Calculate</b> to send the selected times through the model.
-      The results, the plot and the alert always follow your input.</div>
+  <div class="out">
+    <div class="box">
+      <div class="k">activity index y(x)</div>
+      <div class="v" id="vy">15.5<small>units</small></div>
+      <div class="sub" id="sy">y(3.0) = 15.5</div>
     </div>
-
-    <div class="panel">
-      <div class="panel-title">MODEL PANEL</div>
-      <div class="formula">y(x) = 0.5x² + 2x + 5</div>
-      <div class="formula alt">y′(x) = dy/dx = x + 2</div>
-      <div class="note">
-        <b>Stationary point:</b> y′(x) = 0 → x = −2, which is outside the monitoring window 0 ≤ x ≤ 7.
-        So the model has <b>no turning point inside the window</b>: the index rises on the whole interval,
-        and the smallest value on [0, 7] sits at the left endpoint, x = 0, where y = 5.<br>
-        <b>Second derivative:</b> y″(x) = 1 &gt; 0, so the curve is convex (it bends upward) and the
-        growth rate itself increases by 1 unit/min every minute.
-      </div>
+    <div class="box">
+      <div class="k">growth rate y′(x)</div>
+      <div class="v" id="vd">5.0<small>units/min</small></div>
+      <div class="sub" id="sd">y′(3.0) = 5.0</div>
     </div>
   </div>
 
-  <div class="sec">RESULTS PANEL</div>
-  <div class="cards">
-    <div class="card acc">
-      <div class="card-label">ACTIVITY INDEX y(x)</div>
-      <div class="card-value"><span id="cY">15.50</span> <small>units</small></div>
-      <div class="card-sub" id="cYsub">y(3.0) = 0.5·3.0² + 2·3.0 + 5</div>
-    </div>
-    <div class="card vio">
-      <div class="card-label">GROWTH RATE y′(x)</div>
-      <div class="card-value"><span id="cR">5.00</span> <small>units/min</small></div>
-      <div class="card-sub" id="cRsub">y′(3.0) = 3.0 + 2 · tangent slope at x = 3.0</div>
-    </div>
-    <div class="card amb" id="cAlertCard">
-      <div class="card-label">EDUCATIONAL ALERT</div>
-      <div class="card-value" id="cLvl" style="color:#f59e0b">AMBER</div>
-      <div class="card-sub" id="cLvlSub">Watching - growth is picking up</div>
-    </div>
-    <div class="card acc">
-      <div class="card-label">RATE COMPARISON</div>
-      <div class="card-value"><span id="cD">+3.00</span> <small>units/min</small></div>
-      <div class="card-sub" id="cDsub">y′(6.0) = 8.00 vs y′(3.0) = 5.00 → growth is faster at t₂</div>
-    </div>
-  </div>
-
-  <div class="sec">VISUALIZATION</div>
-  <div class="chartbox">
-    <canvas id="plot" width="900" height="380" aria-label="Model curve, selected input and tangent line"></canvas>
-  </div>
-
-  <div class="decision">
-    <div class="decision-head">DECISION MESSAGE</div>
-    <div class="decision-body">
-      <span class="pill" id="dPill">AMBER</span><span id="dVerdict"></span>
-      <span id="dCompare"></span>
-    </div>
-  </div>
-
-  <div class="disclaimer">
-    ⚠️ <b>Teaching model only.</b> These numbers are simulated classroom data from a fixed quadratic curve.
-    This application is <b>not</b> a production intrusion-detection system: it does not read logs, network traffic
-    or real accounts, it does not detect attacks, and its alert must never be used for a real security decision.
-  </div>
-
-  <details>
-    <summary>📊 Simulated sample data (x = 0 … 7 minutes)</summary>
-    <div class="tbl-scroll">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th>x (min)</th>
-            <th>y = 0.5x² + 2x + 5</th>
-            <th>y′ = x + 2 (units/min)</th>
-            <th>Δy from previous minute</th>
-            <th>classroom alert</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-        <caption>The finite difference Δy between consecutive minutes equals the growth rate at the midpoint
-        (mean value idea): Δy = 0.5(2x + 1) + 2. All values are simulated educational data.</caption>
-      </table>
-    </div>
-  </details>
-
-</div>
+  <canvas id="plot"></canvas>
+  <p class="note" id="note"></p>
+</main>
 
 <script>
 (function () {
-  var X_MIN = 0, X_MAX = 7, AMBER_RATE = 5.0, RED_RATE = 7.0;
-  var C_GREEN = "#22c55e", C_AMBER = "#f59e0b", C_RED = "#ef4444";
-  var C_ACCENT = "#38bdf8", C_TANGENT = "#e9d5ff", C_TEXT = "#e7ecf7", C_MUTED = "#8fa2c4";
+  var X_MIN = 0, X_MAX = 7, Y_MAX = 50;
+  var xr = document.getElementById("xr"), xn = document.getElementById("xn");
+  var vy = document.getElementById("vy"), vd = document.getElementById("vd");
+  var sy = document.getElementById("sy"), sd = document.getElementById("sd");
+  var note = document.getElementById("note");
+  var canvas = document.getElementById("plot");
 
   function y(x) { return 0.5 * x * x + 2 * x + 5; }
   function dy(x) { return x + 2; }
-  function alertFor(rate) {
-    if (rate >= RED_RATE) return { level: "RED", color: C_RED, text: "Rapid growth - flag for review", cls: "red" };
-    if (rate >= AMBER_RATE) return { level: "AMBER", color: C_AMBER, text: "Watching - growth is picking up", cls: "amb" };
-    return { level: "GREEN", color: C_GREEN, text: "Calm - growth is slow", cls: "grn" };
-  }
-  function f(n) { return n.toFixed(2); }
   function f1(n) { return n.toFixed(1); }
 
-  var xEl = document.getElementById("x"), t2El = document.getElementById("t2");
-  var xVal = document.getElementById("xVal"), t2Val = document.getElementById("t2Val");
-
-  function paintTrack(el) {
-    var p = (parseFloat(el.value) - parseFloat(el.min)) / (parseFloat(el.max) - parseFloat(el.min)) * 100;
-    el.style.setProperty("--p", p + "%");
+  function clamp(v) {
+    if (isNaN(v)) return 3;
+    return Math.min(X_MAX, Math.max(X_MIN, v));
   }
 
-  function render() {
-    var x = parseFloat(xEl.value), t2 = parseFloat(t2El.value);
-    var yv = y(x), rate = dy(x), y2 = y(t2), rate2 = dy(t2);
-    var a = alertFor(rate);
-    var delta = rate2 - rate;
-    var trend = delta > 0 ? "faster" : (delta < 0 ? "slower" : "at the same speed");
-
-    xVal.textContent = f1(x);
-    t2Val.textContent = f1(t2);
-    paintTrack(xEl); paintTrack(t2El);
-
-    document.getElementById("cY").textContent = f(yv);
-    document.getElementById("cYsub").textContent = "y(" + f1(x) + ") = 0.5·" + f1(x) + "² + 2·" + f1(x) + " + 5";
-
-    document.getElementById("cR").textContent = f(rate);
-    document.getElementById("cRsub").textContent = "y′(" + f1(x) + ") = " + f1(x) + " + 2 · tangent slope at x = " + f1(x);
-
-    var card = document.getElementById("cAlertCard");
-    card.className = "card " + a.cls;
-    var lvl = document.getElementById("cLvl");
-    lvl.textContent = a.level;
-    lvl.style.color = a.color;
-    document.getElementById("cLvlSub").textContent = a.text;
-
-    document.getElementById("cD").textContent = (delta >= 0 ? "+" : "") + f(delta);
-    document.getElementById("cDsub").textContent = "y′(" + f1(t2) + ") = " + f(rate2) + " vs y′(" + f1(x) + ") = " +
-      f(rate) + " → growth is " + trend + " at t₂";
-
-    var pill = document.getElementById("dPill");
-    pill.textContent = a.level;
-    pill.style.background = a.color + "22";
-    pill.style.color = a.color;
-    pill.style.border = "1px solid " + a.color + "66";
-
-    var verdict;
-    if (a.level === "GREEN") {
-      verdict = "At x = " + f1(x) + " min the index is " + f(yv) + " and rising at only " + f(rate) +
-        " units/min, below the " + f(AMBER_RATE) + " classroom threshold. The simulated activity is calm, so no alert is raised.";
-    } else if (a.level === "AMBER") {
-      verdict = "At x = " + f1(x) + " min the index is " + f(yv) + " and rising at " + f(rate) +
-        " units/min, between " + f(AMBER_RATE) + " and " + f(RED_RATE) +
-        ". Growth is picking up: in a monitoring console this is the point where an analyst would start watching the trend more closely.";
-    } else {
-      verdict = "At x = " + f1(x) + " min the index is " + f(yv) + " and climbing at " + f(rate) +
-        " units/min, above the " + f(RED_RATE) + " rapid-growth threshold. Because y″ = 1 > 0 the curve keeps steepening, " +
-        "so waiting costs more than acting: in a real console this is when lockout counts and source IPs would be checked.";
-    }
-    document.getElementById("dVerdict").textContent = " " + verdict + " ";
-    document.getElementById("dCompare").textContent = "Comparing the two times: y′(" + f1(t2) + ") − y′(" + f1(x) + ") = " +
-      f(rate2) + " − " + f(rate) + " = " + (delta >= 0 ? "+" : "") + f(delta) + " units/min, so the activity is growing " +
-      trend + " at t₂ than at x.";
-
-    drawPlot(x, t2);
+  function render(x) {
+    x = clamp(x);
+    var yv = y(x), rate = dy(x);
+    vy.innerHTML = f1(yv) + "<small>units</small>";
+    vd.innerHTML = f1(rate) + "<small>units/min</small>";
+    sy.textContent = "y(" + f1(x) + ") = " + f1(yv);
+    sd.textContent = "y'(" + f1(x) + ") = " + f1(rate);
+    note.textContent = "At x = " + f1(x) + " minutes the index is " + f1(yv) +
+      " and it is rising at " + f1(rate) + " units per minute.";
+    drawPlot(x);
   }
 
-  var canvas = document.getElementById("plot");
-  function drawPlot(xNow, tNow) {
+  function drawPlot(xNow) {
     var dpr = window.devicePixelRatio || 1;
-    var cssW = canvas.clientWidth || 340;
-    var cssH = Math.max(240, Math.min(380, Math.round(cssW * 0.62)));
+    var cssW = canvas.clientWidth || 320;
+    var cssH = canvas.clientHeight || 220;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
-    canvas.style.height = cssH + "px";
     var ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    var padL = 40, padR = 12, padT = 30, padB = 34;
+    var padL = 34, padR = 14, padT = 14, padB = 26;
     var w = cssW - padL - padR, h = cssH - padT - padB;
-    var X0 = 0, X1 = 7, Y0 = 0, Y1 = 50;
-    function px(v) { return padL + (v - X0) / (X1 - X0) * w; }
-    function py(v) { return padT + h - (v - Y0) / (Y1 - Y0) * h; }
-
-    ctx.fillStyle = "#0d1226";
-    ctx.fillRect(0, 0, cssW, cssH);
+    function px(v) { return padL + (v - X_MIN) / (X_MAX - X_MIN) * w; }
+    function py(v) { return padT + h - (v / Y_MAX) * h; }
 
     // grid
-    ctx.strokeStyle = "rgba(255,255,255,0.07)";
-    ctx.lineWidth = 1;
-    ctx.font = "10px system-ui, -apple-system, sans-serif";
-    ctx.fillStyle = C_MUTED;
+    ctx.strokeStyle = "#eaeef6"; ctx.lineWidth = 1;
+    ctx.font = "10px -apple-system,Segoe UI,Arial,sans-serif";
+    ctx.fillStyle = "#94a3b8";
     for (var gx = 0; gx <= 7; gx++) {
       ctx.beginPath(); ctx.moveTo(px(gx), padT); ctx.lineTo(px(gx), padT + h); ctx.stroke();
       ctx.textAlign = "center"; ctx.fillText(String(gx), px(gx), padT + h + 14);
@@ -371,108 +169,65 @@
       ctx.textAlign = "right"; ctx.fillText(String(gy), padL - 6, py(gy) + 3);
     }
 
-    // area under curve
+    // area under the curve
     ctx.beginPath();
-    ctx.moveTo(px(X0), py(0));
-    for (var i = 0; i <= 140; i++) {
-      var xv = X0 + (X1 - X0) * i / 140;
+    ctx.moveTo(px(X_MIN), py(0));
+    for (var i = 0; i <= 120; i++) {
+      var xv = X_MIN + (X_MAX - X_MIN) * i / 120;
       ctx.lineTo(px(xv), py(y(xv)));
     }
-    ctx.lineTo(px(X1), py(0));
+    ctx.lineTo(px(X_MAX), py(0));
     ctx.closePath();
-    ctx.fillStyle = "rgba(56,189,248,0.09)";
+    ctx.fillStyle = "rgba(37,99,235,0.07)";
     ctx.fill();
 
     // curve
     ctx.beginPath();
-    for (var j = 0; j <= 140; j++) {
-      var xc = X0 + (X1 - X0) * j / 140;
+    for (var j = 0; j <= 120; j++) {
+      var xc = X_MIN + (X_MAX - X_MIN) * j / 120;
       var yy = py(y(xc));
       if (j === 0) ctx.moveTo(px(xc), yy); else ctx.lineTo(px(xc), yy);
     }
-    ctx.strokeStyle = C_ACCENT; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.stroke();
 
-    // tangent
-    var yNow = y(xNow), slope = dy(xNow);
-    var ta = Math.max(X0, xNow - 2), tb = Math.min(X1, xNow + 2);
+    // tangent at the selected x
+    var slope = dy(xNow), yNow = y(xNow);
+    var ta = Math.max(X_MIN, xNow - 2), tb = Math.min(X_MAX, xNow + 2);
     ctx.beginPath();
     ctx.moveTo(px(ta), py(yNow + slope * (ta - xNow)));
     ctx.lineTo(px(tb), py(yNow + slope * (tb - xNow)));
-    ctx.setLineDash([6, 5]); ctx.strokeStyle = C_TANGENT; ctx.lineWidth = 2; ctx.stroke();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.8; ctx.stroke();
     ctx.setLineDash([]);
 
-    // comparison point
-    var yTwo = y(tNow);
-    ctx.beginPath();
-    var dx = px(tNow), dyy = py(yTwo), s = 5.5;
-    ctx.moveTo(dx, dyy - s); ctx.lineTo(dx + s, dyy); ctx.lineTo(dx, dyy + s); ctx.lineTo(dx - s, dyy);
-    ctx.closePath();
-    ctx.fillStyle = "#7dd3fc"; ctx.fill();
-    ctx.strokeStyle = "#0d1226"; ctx.lineWidth = 1.5; ctx.stroke();
-
-    // interval minimum
-    ctx.beginPath(); ctx.arc(px(X0), py(y(X0)), 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = C_GREEN; ctx.fill();
-
     // selected point
-    ctx.beginPath(); ctx.arc(px(xNow), py(yNow), 6, 0, Math.PI * 2);
-    ctx.fillStyle = "#fbbf24"; ctx.fill();
-    ctx.strokeStyle = "#0d1226"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px(xNow), py(yNow), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#f59e0b"; ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
 
-    // labels
-    ctx.font = "600 10.5px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#fbbf24";
-    var lx = px(xNow) + 9, ly = py(yNow) - 9;
-    if (lx > padL + w - 86) { lx = px(xNow) - 88; }
-    if (ly < padT + 12) { ly = py(yNow) + 18; }
-    ctx.fillText("x = " + f1(xNow) + ", y = " + f(yNow), lx, ly);
-
-    ctx.fillStyle = "#7dd3fc";
-    var tx = px(tNow), ty = py(yTwo) + 18;
-    ctx.textAlign = tx > padL + w * 0.6 ? "right" : "left";
-    ctx.fillText("t₂ = " + f1(tNow) + " (rate " + f(dy(tNow)) + ")", tx + (ctx.textAlign === "right" ? -8 : 8), ty);
-
-    ctx.fillStyle = C_GREEN; ctx.textAlign = "left";
-    ctx.fillText("min x = 0, y = 5", px(X0) + 6, py(y(X0)) - 8);
-
-    // axis titles
-    ctx.fillStyle = C_MUTED; ctx.font = "10px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("x · time after monitoring starts (minutes)", padL + w / 2, cssH - 6);
+    // axis labels
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px -apple-system,Segoe UI,Arial,sans-serif";
+    ctx.textAlign = "center"; ctx.fillText("x (minutes)", padL + w / 2, cssH - 4);
     ctx.save();
-    ctx.translate(11, padT + h / 2); ctx.rotate(-Math.PI / 2);
-    ctx.fillText("y · failed-login activity index", 0, 0);
+    ctx.translate(10, padT + h / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("y", 0, 0);
     ctx.restore();
-
-    // title
-    ctx.fillStyle = C_TEXT; ctx.font = "600 11.5px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("Model curve, selected input and tangent line", padL, 16);
   }
 
-  // table
-  (function buildTable() {
-    var tb = document.querySelector("#tbl tbody");
-    var rows = "";
-    for (var k = 0; k <= 7; k++) {
-      var a = alertFor(dy(k));
-      var d = k === 0 ? "—" : (y(k) - y(k - 1)).toFixed(1);
-      rows += "<tr><td>" + k + "</td><td>" + f(y(k)) + "</td><td>" + f(dy(k)) + "</td><td>" + d +
-        "</td><td class='lvl-" + a.level + "'>" + a.level + "</td></tr>";
-    }
-    tb.innerHTML = rows;
-  })();
+  function setFrom(slider, num) {
+    return function (ev) {
+      var v = parseFloat(ev.target.value);
+      var c = clamp(v);
+      slider.value = c; num.value = f1(c);
+      render(c);
+    };
+  }
 
-  xEl.addEventListener("input", render);
-  t2El.addEventListener("input", render);
-  document.getElementById("go").addEventListener("click", function () {
-    render();
-    document.querySelector(".cards").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-  window.addEventListener("resize", function () { drawPlot(parseFloat(xEl.value), parseFloat(t2El.value)); });
+  xr.addEventListener("input", setFrom(xr, xn));
+  xn.addEventListener("input", setFrom(xn, xr));
+  xn.addEventListener("blur", function () { var c = clamp(parseFloat(xn.value)); xn.value = f1(c); xr.value = c; render(c); });
+  window.addEventListener("resize", function () { drawPlot(parseFloat(xr.value)); });
 
-  render();
+  render(3);
 })();
 </script>
 </body>
